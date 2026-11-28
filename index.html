@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="uk" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODA.UA — Сучасний інтернет-магазин одягу та аксесуарів</title>
+    <!-- Підключення Bootstrap 5.3 CSS через CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Підключення Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базові налаштування шрифтів та плавності */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Стилізація головного банера (Hero Section) */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(18, 22, 29, 0.85) 0%, rgba(33, 37, 41, 0.7) 100%),
+                        url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            min-height: 540px;
+            border-radius: 1.5rem;
+        }
+
+        /* Картки товарів та анімації */
+        .product-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        .product-img-wrapper {
+            position: relative;
+            height: 290px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+
+        .product-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-img-wrapper img {
+            transform: scale(1.06);
+        }
+
+        /* Кнопки вибору розміру */
+        .size-btn {
+            min-width: 38px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+        }
+
+        /* Блок перегляду коду */
+        pre.code-viewer {
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            max-height: 65vh;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Плаваюча кнопка швидкого доступу до вихідного коду */
+        .floating-code-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1040;
+            box-shadow: 0 8px 20px rgba(13, 110, 253, 0.35);
+            border-radius: 50px;
+            padding: 0.75rem 1.25rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+         1. НАВІГАЦІЙНА ПАНЕЛЬ (BOOTSTRAP NAVBAR)
+    =========================================== -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-body-tertiary border-bottom shadow-sm py-3">
+        <div class="container">
+            <!-- Логотип -->
+            <a class="navbar-brand fw-bolder fs-4 tracking-tight d-flex align-items-center gap-2" href="#">
+                <span class="bg-primary text-white rounded-3 px-2 py-1 fs-5"><i class="bi bi-bag-heart-fill"></i></span>
+                <span>MODA<span class="text-primary">.UA</span></span>
+            </a>
+
+            <!-- Кнопки мобільного меню та кошика -->
+            <div class="d-flex align-items-center gap-2 order-lg-3">
+                <!-- Перемикач теми (Світла / Темна) -->
+                <button class="btn btn-outline-secondary rounded-circle p-2 lh-1" id="themeToggleBtn" title="Змінити тему">
+                    <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                </button>
+
+                <!-- Кнопка перегляду коду сторінки -->
+                <button class="btn btn-outline-primary rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-2 fw-medium" 
+                        data-bs-toggle="modal" data-bs-target="#sourceCodeModal" onclick="loadSourceCode()">
+                    <i class="bi bi-code-slash"></i>
+                    <span>Код сторінки</span>
+                </button>
+
+                <!-- Кнопка відкриття кошика (Offcanvas) -->
+                <button class="btn btn-dark rounded-pill px-3 position-relative d-flex align-items-center gap-2" 
+                        type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+                    <i class="bi bi-cart3 fs-5"></i>
+                    <span class="d-none d-sm-inline fw-medium">Кошик</span>
+                    <span class="badge rounded-pill bg-danger" id="cartBadgeCount">0</span>
+                </button>
+
+                <!-- Гамбургер-меню -->
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <!-- Посилання меню та пошук -->
+            <div class="collapse navbar-collapse order-lg-2 mt-3 mt-lg-0" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-medium">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#hero">Головна</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#catalog" onclick="filterByBadge('all')">Каталог</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#catalog" onclick="filterByBadge('Новинка')">
+                            Новинки <span class="badge bg-success-subtle text-success rounded-pill ms-1">New</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="#catalog" onclick="filterByBadge('Знижка')">Розпродаж %</a>
+                    </li>
+                </ul>
+
+                <!-- Поле пошуку товарів -->
+                <form class="d-flex me-lg-3" role="search" onsubmit="event.preventDefault();">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-body border-end-0 rounded-start-pill"><i class="bi bi-search text-muted"></i></span>
+                        <input class="form-control border-start-0 rounded-end-pill" type="search" id="searchInput" 
+                               placeholder="Пошук одягу, взуття..." aria-label="Пошук">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         2. ГОЛОВНИЙ БАНЕР (HERO SECTION)
+    =========================================== -->
+    <section id="hero" class="container my-4">
+        <div class="hero-section text-white p-4 p-md-5 d-flex align-items-center shadow">
+            <div class="col-lg-7">
+                <span class="badge bg-primary text-uppercase tracking-wider px-3 py-2 rounded-pill mb-3 fw-semibold">
+                    <i class="bi bi-stars me-1"></i> Ексклюзивний дроп
+                </span>
+                <h1 class="display-4 fw-bold mb-3 lh-sm">
+                    Нова осінньо-зимова колекція 2026
+                </h1>
+                <p class="lead text-light opacity-75 mb-4">
+                    Стильний верхній одяг, преміальний трикотаж, зручне взуття та базові аксесуари українського та європейського виробництва. Знижка <strong>-10%</strong> за промокодом <code class="bg-white text-dark px-2 py-1 rounded">SALE10</code>.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#catalog" class="btn btn-primary btn-lg rounded-pill px-4 fw-semibold shadow">
+                        Переглянути каталог <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <button class="btn btn-outline-light btn-lg rounded-pill px-4 fw-medium" 
+                            data-bs-toggle="modal" data-bs-target="#sourceCodeModal" onclick="loadSourceCode()">
+                        <i class="bi bi-file-earmark-code me-2"></i>Отримати Bootstrap код
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         3. БЛОК ПЕРЕВАГ МАГАЗИНУ
+    =========================================== -->
+    <section class="container my-5">
+        <div class="row g-3 g-md-4">
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-0 bg-body-tertiary rounded-4 p-3 text-center">
+                    <div class="text-primary fs-2 mb-2"><i class="bi bi-truck"></i></div>
+                    <h6 class="fw-bold mb-1">Безкоштовна доставка</h6>
+                    <p class="small text-muted mb-0">При замовленні від 2 500 грн по всій Україні</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-0 bg-body-tertiary rounded-4 p-3 text-center">
+                    <div class="text-primary fs-2 mb-2"><i class="bi bi-arrow-repeat"></i></div>
+                    <h6 class="fw-bold mb-1">Повернення 14 днів</h6>
+                    <p class="small text-muted mb-0">Легкий обмін розміру або повернення коштів</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-0 bg-body-tertiary rounded-4 p-3 text-center">
+                    <div class="text-primary fs-2 mb-2"><i class="bi bi-credit-card-2-front"></i></div>
+                    <h6 class="fw-bold mb-1">Оплата при отриманні</h6>
+                    <p class="small text-muted mb-0">Накладений платіж з приміркою на пошті</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-0 bg-body-tertiary rounded-4 p-3 text-center">
+                    <div class="text-primary fs-2 mb-2"><i class="bi bi-headset"></i></div>
+                    <h6 class="fw-bold mb-1">Підтримка 24/7</h6>
+                    <p class="small text-muted mb-0">Допоможемо підібрати ідеальний розмір</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         4. КАТАЛОГ ТОВАРІВ: ФІЛЬТРАЦІЯ, СОРТУВАННЯ ТА СІТКА
+    =========================================== -->
+    <main id="catalog" class="container my-5 pt-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">Каталог товарів</h2>
+                <p class="text-muted mb-0">Оберіть категорію, розмір та додайте улюблені речі до кошика</p>
+            </div>
+
+            <!-- Випадаючий список сортування -->
+            <div class="d-flex align-items-center gap-2">
+                <label for="sortSelect" class="form-label mb-0 small text-muted text-nowrap">Сортувати:</label>
+                <select class="form-select form-select-sm rounded-pill px-3" id="sortSelect" style="min-width: 210px;">
+                    <option value="popular" selected>За популярністю</option>
+                    <option value="price-asc">Від дешевших до дорожчих</option>
+                    <option value="price-desc">Від дорожчих до дешевших</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Кнопки фільтрації за категоріями -->
+        <div class="d-flex flex-wrap gap-2 mb-4" id="categoryButtons">
+            <button class="btn btn-dark rounded-pill px-4 active" data-category="all">Усі товари</button>
+            <button class="btn btn-outline-secondary rounded-pill px-4" data-category="Верхній одяг">Верхній одяг</button>
+            <button class="btn btn-outline-secondary rounded-pill px-4" data-category="Повсякденний стиль">Повсякденний стиль</button>
+            <button class="btn btn-outline-secondary rounded-pill px-4" data-category="Взуття">Взуття</button>
+            <button class="btn btn-outline-secondary rounded-pill px-4" data-category="Аксесуари">Аксесуари</button>
+        </div>
+
+        <!-- Сітка карток товарів (генерується динамічно через JS) -->
+        <div class="row g-4" id="productsGrid">
+            <!-- Картки будуть додані скриптом -->
+        </div>
+
+        <!-- Повідомлення, якщо за фільтром нічого не знайдено -->
+        <div id="emptyState" class="text-center py-5 d-none">
+            <i class="bi bi-search display-4 text-muted"></i>
+            <h5 class="mt-3 fw-bold">Товарів не знайдено</h5>
+            <p class="text-muted">Спробуйте змінити параметри пошуку або скинути фільтри.</p>
+            <button class="btn btn-primary rounded-pill px-4" onclick="resetFilters()">Показати всі товари</button>
+        </div>
+    </main>
+
+    <!-- ==========================================
+         5. ФУТЕР (ПІДВАЛ САЙТУ)
+    =========================================== -->
+    <footer class="bg-body-tertiary border-top mt-5 pt-5 pb-4">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="navbar-brand fw-bolder fs-4 d-inline-flex align-items-center gap-2 mb-3" href="#">
+                        <span class="bg-primary text-white rounded-3 px-2 py-1 fs-5"><i class="bi bi-bag-heart-fill"></i></span>
+                        <span>MODA<span class="text-primary">.UA</span></span>
+                    </a>
+                    <p class="text-muted small">
+                        Ваш надійний провідник у світі сучасної моди. Якісні тканини, актуальні силуети та бездоганний сервіс для кожного клієнта.
+                    </p>
+                    <div class="d-flex gap-3 fs-5">
+                        <a href="#" class="text-secondary"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-secondary"><i class="bi bi-telegram"></i></a>
+                        <a href="#" class="text-secondary"><i class="bi bi-tiktok"></i></a>
+                        <a href="#" class="text-secondary"><i class="bi bi-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold mb-3">Покупцям</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="#catalog" class="text-decoration-none text-muted">Каталог одягу</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Доставка та оплата</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Таблиця розмірів</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Обмін та повернення</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold mb-3">Контакти</h6>
+                    <ul class="list-unstyled small text-muted d-flex flex-column gap-2">
+                        <li><i class="bi bi-telephone me-1 text-primary"></i> +38 (099) 123-45-67</li>
+                        <li><i class="bi bi-envelope me-1 text-primary"></i> info@moda-ua.shop</li>
+                        <li><i class="bi bi-geo-alt me-1 text-primary"></i> м. Київ, вул. Хрещатик, 22</li>
+                        <li><i class="bi bi-clock me-1 text-primary"></i> Пн-Нд: 09:00 – 21:00</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4">
+                    <h6 class="fw-bold mb-3">Підписка на новинки та знижки</h6>
+                    <p class="small text-muted">Отримайте промокод на перше замовлення та дізнавайтесь про закриті розпродажі першими.</p>
+                    <form id="newsletterForm" class="input-group">
+                        <input type="email" class="form-control rounded-start-pill" placeholder="Ваш e-mail" required>
+                        <button class="btn btn-primary rounded-end-pill px-4" type="submit">Підписатись</button>
+                    </form>
+                    <div id="newsletterMsg" class="small text-success mt-2 d-none">
+                        <i class="bi bi-check-circle-fill me-1"></i> Дякуємо за підписку! Ваш промокод: <strong>SALE10</strong>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted gap-2">
+                <span>&copy; 2026 MODA.UA. Усі права захищено. Створено на Bootstrap 5.</span>
+                <button class="btn btn-sm btn-link text-decoration-none" data-bs-toggle="modal" data-bs-target="#sourceCodeModal" onclick="loadSourceCode()">
+                    <i class="bi bi-code-square me-1"></i>Показати вихідний HTML/Bootstrap код
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Плаваюча кнопка швидкого перегляду коду сторінки -->
+    <button class="btn btn-primary floating-code-btn d-flex align-items-center gap-2 fw-semibold" 
+            data-bs-toggle="modal" data-bs-target="#sourceCodeModal" onclick="loadSourceCode()">
+        <i class="bi bi-code-slash fs-5"></i>
+        <span>HTML / Bootstrap Код</span>
+    </button>
+
+    <!-- ==========================================
+         6. МОДАЛЬНЕ ВІКНО ШВИДКОГО ПЕРЕГЛЯДУ (QUICK VIEW MODAL)
+    =========================================== -->
+    <div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                </div>
+                <div class="modal-body p-4 pt-2" id="quickViewBody">
+                    <!-- Контент підставляється динамічно через JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         7. БОКОВА ПАНЕЛЬ КОШИКА (BOOTSTRAP OFFCANVAS)
+    =========================================== -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel" style="width: 420px; max-width: 100vw;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+                <i class="bi bi-bag-check text-primary"></i> Ваш кошик
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрити"></button>
+        </div>
+
+        <div class="offcanvas-body d-flex flex-column">
+            <!-- Список доданих товарів -->
+            <div id="cartItemsContainer" class="flex-grow-1 overflow-auto pe-1">
+                <!-- Елементи кошика генеруються JS -->
+            </div>
+
+            <!-- Блок розрахунку, промокоду та оформлення замовлення -->
+            <div id="cartFooterSection" class="border-top pt-3 mt-3 d-none">
+                <!-- Промокод -->
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Промокод (спробуйте <code>SALE10</code>)</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="promoCodeInput" class="form-control text-uppercase" placeholder="Введіть промокод">
+                        <button class="btn btn-outline-primary" type="button" onclick="applyPromoCode()">Застосувати</button>
+                    </div>
+                    <div id="promoFeedback" class="small mt-1"></div>
+                </div>
+
+                <!-- Підсумок ціни -->
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Сума товарів:</span>
+                    <span id="cartSubtotal">0 грн</span>
+                </div>
+                <div class="d-flex justify-content-between small text-success mb-1 d-none" id="discountRow">
+                    <span>Знижка за промокодом (-10%):</span>
+                    <span id="cartDiscount">-0 грн</span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                    <span>Разом до сплати:</span>
+                    <span class="text-primary" id="cartTotal">0 грн</span>
+                </div>
+
+                <!-- Форма швидкого оформлення замовлення -->
+                <form id="checkoutForm" class="bg-body-tertiary p-3 rounded-3">
+                    <h6 class="fw-bold mb-2 small text-uppercase">Оформлення замовлення</h6>
+                    <div class="mb-2">
+                        <input type="text" class="form-control form-control-sm" id="customerName" placeholder="Ваше ім'я та прізвище" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="tel" class="form-control form-control-sm" id="customerPhone" placeholder="+38 (0__) ___-__-__" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control form-control-sm" id="customerCity" placeholder="Місто та відділення Нової Пошти" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                        Підтвердити замовлення
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         8. МОДАЛЬНЕ ВІКНО З ВИХІДНИМ КОДОМ СТОРІНКИ
+    =========================================== -->
+    <div class="modal fade" id="sourceCodeModal" tabindex="-1" aria-labelledby="sourceCodeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="sourceCodeModalLabel">
+                        <i class="bi bi-filetype-html text-warning"></i> Вихідний код сторінки (HTML5 + Bootstrap 5)
+                    </h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-sm btn-success rounded-pill px-3 fw-semibold" id="copyCodeBtn" onclick="copySourceCode()">
+                            <i class="bi bi-clipboard me-1"></i> Копіювати код
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                    </div>
+                </div>
+                <div class="modal-body p-3 bg-body-tertiary">
+                    <p class="small text-muted mb-2">
+                        Нижче наведено повний, готовий до роботи код цієї сторінки з підключенням Bootstrap 5 через CDN. Натисніть <strong>«Копіювати код»</strong> та збережіть його у файл <code>index.html</code>.
+                    </p>
+                    <pre class="code-viewer mb-0"><code id="sourceCodeContainer">Завантаження коду...</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-сповіщення при додаванні товару або оформленні замовлення -->
+    <div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index: 1060;">
+        <div id="liveToast" class="toast align-items-center text-bg-dark border-0 rounded-4 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2" id="toastMessage">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span>Товар додано до кошика!</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Закрити"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Підключення Bootstrap 5.3 JS Bundle (включає Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ==========================================
+         ЛОГІКА ІНТЕРНЕТ-МАГАЗИНУ (JAVASCRIPT)
+    =========================================== -->
+    <script>
+        // База даних товарів магазину
+        const products = [
+            {
+                id: 1,
+                name: "Вовняне пальто Oversize Camel",
+                category: "Верхній одяг",
+                price: 4290,
+                oldPrice: 5100,
+                badge: "Хіт",
+                badgeClass: "bg-warning text-dark",
+                popular: 10,
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
+                material: "70% натуральна вовна, 20% поліамід, 10% кашемір",
+                description: "Елегантне двобортне пальто вільного крою у класичному відтінку кемел. Ідеально тримає форму та захищає від осіннього вітру."
+            },
+            {
+                id: 2,
+                name: "Худі бавовняне Premium Graphite",
+                category: "Повсякденний стиль",
+                price: 1650,
+                oldPrice: null,
+                badge: "Новинка",
+                badgeClass: "bg-success",
+                popular: 9,
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80",
+                material: "100% органічна бавовна (тринитка петля, 380 г/м²)",
+                description: "Щільне худі з подвійним капюшоном та спущеною лінією плеча. Не кошлатиться та зберігає насичений колір після прання."
+            },
+            {
+                id: 3,
+                name: "Шкіряні черевики Челсі Urban",
+                category: "Взуття",
+                price: 3450,
+                oldPrice: 4300,
+                badge: "-20%",
+                badgeClass: "bg-danger",
+                popular: 8,
+                sizes: ["S", "M", "L", "XL"],
+                sizeLabels: { S: "38", M: "39", L: "41", XL: "43" },
+                image: "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=800&q=80",
+                material: "100% натуральна гладка шкіра, підошва ТЕП",
+                description: "Універсальні демісезонні черевики на масивній тракторній підошві. Зручні еластичні вставки з боків для швидкого взування."
+            },
+            {
+                id: 4,
+                name: "Сумка-шопер шкіряна Minimal Black",
+                category: "Аксесуари",
+                price: 2190,
+                oldPrice: null,
+                badge: "Хіт",
+                badgeClass: "bg-warning text-dark",
+                popular: 9,
+                sizes: ["One Size"],
+                image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80",
+                material: "100% натуральна зерниста шкіра, металева фурнітура",
+                description: "Містка структурована сумка для ноутбука 14 дюймів, документів та щоденних дрібниць. Має внутрішню кишеню на блискавці."
+            },
+            {
+                id: 5,
+                name: "Стьобана куртка-пуфер Nordic",
+                category: "Верхній одяг",
+                price: 3890,
+                oldPrice: 4600,
+                badge: "-20%",
+                badgeClass: "bg-danger",
+                popular: 8,
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=800&q=80",
+                material: "Водовідштовхувальний нейлон, утеплювач Bio-Down (до -15°C)",
+                description: "Легка, але надзвичайно тепла куртка з високим коміром-стійкою та куліскою по низу для захисту від холоду."
+            },
+            {
+                id: 6,
+                name: "Светр в'язаний з горлом Merino",
+                category: "Повсякденний стиль",
+                price: 1890,
+                oldPrice: null,
+                badge: "Новинка",
+                badgeClass: "bg-success",
+                popular: 7,
+                sizes: ["S", "M", "L", "XL"],
+                image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80",
+                material: "50% вовна мериноса, 50% преміальний акрил",
+                description: "М'який та затишний светр великої в'язки молочного відтінку. Не колеться та чудово поєднується з джинсами чи класичними брюками."
+            },
+            {
+                id: 7,
+                name: "Кросівки шкіряні Classic White",
+                category: "Взуття",
+                price: 2790,
+                oldPrice: null,
+                badge: "Хіт",
+                badgeClass: "bg-warning text-dark",
+                popular: 10,
+                sizes: ["S", "M", "L", "XL"],
+                sizeLabels: { S: "38", M: "40", L: "42", XL: "44" },
+                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
+                material: "Натуральна шкіра, анатомічна устілка Memory Foam",
+                description: "Мінімалістичні білі кеди, які пасують до будь-якого образу — від спортивного костюма до ділового піджака."
+            },
+            {
+                id: 8,
+                name: "Кашеміровий шарф та шапка Біні",
+                category: "Аксесуари",
+                price: 1290,
+                oldPrice: 1600,
+                badge: "-20%",
+                badgeClass: "bg-danger",
+                popular: 6,
+                sizes: ["One Size"],
+                image: "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=800&q=80",
+                material: "40% кашемір, 60% вовна",
+                description: "Стильний зимовий комплект у рубчик. Об'ємний шарф довжиною 200 см та тепла шапка з відворотом."
+            }
+        ];
+
+        // Стан додатку
+        let currentCategory = 'all';
+        let currentBadgeFilter = 'all';
+        let currentSearch = '';
+        let currentSort = 'popular';
+        let selectedSizes = {}; // Зберігає обраний розмір для кожної картки товару
+        let cart = JSON.parse(localStorage.getItem('moda_cart')) || [];
+        let promoDiscount = 0; // 0 або 0.10 (10%)
+
+        // Ініціалізація розмірів за замовчуванням
+        products.forEach(p => {
+            selectedSizes[p.id] = p.sizes[1] || p.sizes[0];
+        });
+
+        // Елементи DOM
+        const productsGrid = document.getElementById('productsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+
+        // ==========================================
+        // РЕНДЕРИНГ КАТАЛОГУ ТОВАРІВ
+        // ==========================================
+        function renderProducts() {
+            let filtered = products.filter(product => {
+                const matchCategory = currentCategory === 'all' || product.category === currentCategory;
+                const matchBadge = currentBadgeFilter === 'all' || 
+                                   (currentBadgeFilter === 'Знижка' ? product.badge.includes('%') : product.badge === currentBadgeFilter);
+                const matchSearch = product.name.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                                    product.category.toLowerCase().includes(currentSearch.toLowerCase());
+                return matchCategory && matchBadge && matchSearch;
+            });
+
+            // Сортування
+            if (currentSort === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (currentSort === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else {
+                filtered.sort((a, b) => b.popular - a.popular);
+            }
+
+            productsGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('d-none');
+                return;
+            } else {
+                emptyState.classList.add('d-none');
+            }
+
+            filtered.forEach(product => {
+                const activeSize = selectedSizes[product.id];
+                const sizesHtml = product.sizes.map(size => {
+                    const displayLabel = product.sizeLabels ? product.sizeLabels[size] : size;
+                    const isActive = activeSize === size;
+                    return `
+                        <button type="button" 
+                                class="btn btn-sm size-btn ${isActive ? 'btn-dark' : 'btn-outline-secondary'}"
+                                onclick="selectSize(${product.id}, '${size}')">
+                            ${displayLabel}
+                        </button>
+                    `;
+                }).join('');
+
+                const oldPriceHtml = product.oldPrice 
+                    ? `<span class="text-muted text-decoration-line-through small me-2">${product.oldPrice.toLocaleString()} грн</span>` 
+                    : '';
+
+                const cardHtml = `
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card h-100 border shadow-sm product-card">
+                            <div class="product-img-wrapper">
+                                <span class="badge ${product.badgeClass} position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm z-1">
+                                    ${product.badge}
+                                </span>
+                                <button class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-3 shadow-sm z-1"
+                                        title="Швидкий перегляд" onclick="openQuickView(${product.id})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <img src="${product.image}" alt="${product.name}" 
+                                     onerror="this.src='https://placehold.co/600x750/e9ecef/495057?text=MODA.UA'"
+                                     style="cursor: pointer;" onclick="openQuickView(${product.id})">
+                            </div>
+
+                            <div class="card-body d-flex flex-column p-3">
+                                <div class="small text-muted mb-1">${product.category}</div>
+                                <h6 class="card-title fw-bold mb-2" style="cursor: pointer;" onclick="openQuickView(${product.id})">
+                                    ${product.name}
+                                </h6>
+
+                                <!-- Вибір розміру -->
+                                <div class="mb-3">
+                                    <div class="small text-muted mb-1" style="font-size: 0.75rem;">Розмір:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        ${sizesHtml}
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between">
+                                    <div>
+                                        ${oldPriceHtml}
+                                        <div class="fw-bolder fs-5 text-primary">${product.price.toLocaleString()} грн</div>
+                                    </div>
+                                    <button class="btn btn-primary rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1"
+                                            onclick="addToCart(${product.id})">
+                                        <i class="bi bi-bag-plus"></i>
+                                        <span class="small">В кошик</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productsGrid.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        // Вибір розміру в картці товару
+        function selectSize(productId, size) {
+            selectedSizes[productId] = size;
+            renderProducts();
+        }
+
+        // Фільтрація за категоріями
+        document.querySelectorAll('#categoryButtons button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#categoryButtons button').forEach(b => {
+                    b.classList.remove('btn-dark', 'active');
+                    b.classList.add('btn-outline-secondary');
+                });
+                btn.classList.remove('btn-outline-secondary');
+                btn.classList.add('btn-dark', 'active');
+
+                currentCategory = btn.getAttribute('data-category');
+                currentBadgeFilter = 'all';
+                renderProducts();
+            });
+        });
+
+        // Фільтрація за бейджами з верхнього меню (Новинки / Розпродаж)
+        function filterByBadge(badge) {
+            currentBadgeFilter = badge;
+            currentCategory = 'all';
+            document.querySelectorAll('#categoryButtons button').forEach(b => {
+                b.classList.remove('btn-dark', 'active');
+                b.classList.add('btn-outline-secondary');
+            });
+            document.querySelector('#categoryButtons button[data-category="all"]').classList.replace('btn-outline-secondary', 'btn-dark');
+            renderProducts();
+        }
+
+        function resetFilters() {
+            currentCategory = 'all';
+            currentBadgeFilter = 'all';
+            currentSearch = '';
+            searchInput.value = '';
+            filterByBadge('all');
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            renderProducts();
+        });
+
+        sortSelect.addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            renderProducts();
+        });
+
+        // ==========================================
+        // ШВИДКИЙ ПЕРЕГЛЯД ТОВАРУ (QUICK VIEW MODAL)
+        // ==========================================
+        function openQuickView(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const activeSize = selectedSizes[product.id];
+            const sizesHtml = product.sizes.map(size => {
+                const label = product.sizeLabels ? product.sizeLabels[size] : size;
+                return `
+                    <input type="radio" class="btn-check" name="qvSize" id="qvSize_${size}" value="${size}" ${activeSize === size ? 'checked' : ''}>
+                    <label class="btn btn-outline-dark rounded-3 px-3 fw-semibold" for="qvSize_${size}">${label}</label>
+                `;
+            }).join('');
+
+            const modalHtml = `
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-6">
+                        <img src="${product.image}" alt="${product.name}" class="img-fluid rounded-4 w-100" style="max-height: 420px; object-fit: cover;">
+                    </div>
+                    <div class="col-md-6">
+                        <span class="badge ${product.badgeClass} rounded-pill px-3 py-2 mb-2">${product.badge}</span>
+                        <div class="small text-muted">${product.category}</div>
+                        <h3 class="fw-bold mb-2">${product.name}</h3>
+                        <div class="mb-3">
+                            ${product.oldPrice ? `<span class="text-muted text-decoration-line-through me-2">${product.oldPrice.toLocaleString()} грн</span>` : ''}
+                            <span class="fs-3 fw-bolder text-primary">${product.price.toLocaleString()} грн</span>
+                        </div>
+                        <p class="text-muted small mb-3">${product.description}</p>
+                        <div class="bg-body-tertiary p-3 rounded-3 small mb-3">
+                            <strong><i class="bi bi-layers me-1 text-primary"></i> Склад тканини:</strong><br>
+                            ${product.material}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Оберіть розмір:</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${sizesHtml}
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-lg w-100 rounded-pill fw-semibold" onclick="addFromQuickView(${product.id})">
+                            <i class="bi bi-bag-plus me-2"></i>Додати в кошик
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('quickViewBody').innerHTML = modalHtml;
+            const modal = new bootstrap.Modal(document.getElementById('quickViewModal'));
+            modal.show();
+        }
+
+        function addFromQuickView(productId) {
+            const checkedRadio = document.querySelector('input[name="qvSize"]:checked');
+            if (checkedRadio) {
+                selectedSizes[productId] = checkedRadio.value;
+                renderProducts();
+            }
+            addToCart(productId);
+            bootstrap.Modal.getInstance(document.getElementById('quickViewModal')).hide();
+        }
+
+        // ==========================================
+        // КОШИК ПОКУПЦЯ (OFFCANVAS CART)
+        // ==========================================
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const chosenSize = selectedSizes[productId];
+            const displaySize = product.sizeLabels ? product.sizeLabels[chosenSize] : chosenSize;
+
+            const existingItem = cart.find(item => item.id === productId && item.size === displaySize);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    size: displaySize,
+                    qty: 1
+                });
+            }
+
+            saveAndRenderCart();
+            showToast(`«${product.name}» (${displaySize}) додано в кошик!`);
+        }
+
+        function updateCartQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            saveAndRenderCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveAndRenderCart();
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+            const feedback = document.getElementById('promoFeedback');
+
+            if (code === 'SALE10') {
+                promoDiscount = 0.10;
+                feedback.innerHTML = '<span class="text-success"><i class="bi bi-check-circle-fill"></i> Промокод SALE10 активовано (-10%)!</span>';
+            } else {
+                promoDiscount = 0;
+                feedback.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle-fill"></i> Невірний промокод. Спробуйте SALE10</span>';
+            }
+            saveAndRenderCart();
+        }
+
+        function saveAndRenderCart() {
+            localStorage.setItem('moda_cart', JSON.stringify(cart));
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cartBadgeCount').textContent = totalItems;
+
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartFooterSection');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 my-auto">
+                        <i class="bi bi-bag-x display-3 text-muted opacity-50"></i>
+                        <h6 class="mt-3 fw-bold">Ваш кошик порожній</h6>
+                        <p class="small text-muted">Додайте стильні речі з каталогу, щоб оформити замовлення.</p>
+                        <button class="btn btn-outline-primary rounded-pill px-4 btn-sm" data-bs-dismiss="offcanvas">Перейти до покупок</button>
+                    </div>
+                `;
+                footer.classList.add('d-none');
+                return;
+            }
+
+            footer.classList.remove('d-none');
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="d-flex gap-3 align-items-center border-bottom py-3">
+                    <img src="${item.image}" alt="${item.name}" class="rounded-3" style="width: 68px; height: 84px; object-fit: cover;">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1 fw-semibold small">${item.name}</h6>
+                        <div class="small text-muted mb-2">Розмір: <span class="badge bg-secondary-subtle text-body">${item.size}</span></div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary" onclick="updateCartQty(${idx}, -1)">-</button>
+                                <span class="btn btn-outline-secondary disabled text-body fw-bold">${item.qty}</span>
+                                <button type="button" class="btn btn-outline-secondary" onclick="updateCartQty(${idx}, 1)">+</button>
+                            </div>
+                            <span class="fw-bold text-primary small">${(item.price * item.qty).toLocaleString()} грн</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm text-danger p-1" title="Видалити" onclick="removeFromCart(${idx})">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const discountAmount = Math.round(subtotal * promoDiscount);
+            const finalTotal = subtotal - discountAmount;
+
+            document.getElementById('cartSubtotal').textContent = `${subtotal.toLocaleString()} грн`;
+            document.getElementById('cartTotal').textContent = `${finalTotal.toLocaleString()} грн`;
+
+            const discountRow = document.getElementById('discountRow');
+            if (promoDiscount > 0) {
+                discountRow.classList.remove('d-none');
+                document.getElementById('cartDiscount').textContent = `-${discountAmount.toLocaleString()} грн`;
+            } else {
+                discountRow.classList.add('d-none');
+            }
+        }
+
+        // Оформлення замовлення
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('customerName').value;
+            const orderNumber = Math.floor(100000 + Math.random() * 900000);
+
+            cart = [];
+            promoDiscount = 0;
+            localStorage.removeItem('moda_cart');
+            saveAndRenderCart();
+
+            document.getElementById('cartItemsContainer').innerHTML = `
+                <div class="text-center py-5">
+                    <div class="text-success display-2 mb-3"><i class="bi bi-check-circle-fill"></i></div>
+                    <h4 class="fw-bold">Дякуємо, ${name}!</h4>
+                    <p class="text-muted small">Ваше замовлення <strong>№${orderNumber}</strong> успішно прийнято в обробку. Наш менеджер зв'яжеться з вами найближчим часом.</p>
+                    <button class="btn btn-primary rounded-pill px-4 mt-2" data-bs-dismiss="offcanvas">Продовжити покупки</button>
+                </div>
+            `;
+            this.reset();
+        });
+
+        // Підписка на розсилку у футері
+        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('newsletterMsg').classList.remove('d-none');
+            this.reset();
+        });
+
+        // ==========================================
+        // ПЕРЕМИКАЧ ТЕМНОЇ / СВІТЛОЇ ТЕМИ BOOTSTRAP 5.3
+        // ==========================================
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+
+        themeToggleBtn.addEventListener('click', () => {
+            const htmlEl = document.documentElement;
+            const currentTheme = htmlEl.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            htmlEl.setAttribute('data-bs-theme', newTheme);
+            themeIcon.className = newTheme === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill';
+        });
+
+        // Сповіщення Toast
+        function showToast(message) {
+            document.getElementById('toastMessage').innerHTML = `
+                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                <span>${message}</span>
+            `;
+            const toastEl = document.getElementById('liveToast');
+            const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
+            toast.show();
+        }
+
+        // ==========================================
+        // ВІДОБРАЖЕННЯ ТА КОПІЮВАННЯ ВИХІДНОГО КОДУ СТОРІНКИ
+        // ==========================================
+        function loadSourceCode() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            document.getElementById('sourceCodeContainer').textContent = fullHtml;
+        }
+
+        function copySourceCode() {
+            const codeText = document.getElementById('sourceCodeContainer').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const copyBtn = document.getElementById('copyCodeBtn');
+            copyBtn.innerHTML = '<i class="bi bi-check2-all me-1"></i> Скопійовано!';
+            copyBtn.classList.replace('btn-success', 'btn-light');
+            setTimeout(() => {
+                copyBtn.innerHTML = '<i class="bi bi-clipboard me-1"></i> Копіювати код';
+                copyBtn.classList.replace('btn-light', 'btn-success');
+            }, 2500);
+        }
+
+        // Запуск при завантаженні сторінки
+        renderProducts();
+        saveAndRenderCart();
+    </script>
+</body>
+</html>
